@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Predict · MCRS AGA{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">Predict an overall rating</h1>
+<p class="text-muted">Enter how a user rated a movie on each criterion. The system applies Equation (1) with the optimised weights.</p>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <form method="post" class="card p-4">
+      {% for c in criteria %}
+      <label class="form-label d-flex justify-content-between">{{ c }} <span id="v-{{ c }}" class="fw-semibold">{{ values[c] }}</span></label>
+      <input type="range" class="form-range mb-3" name="{{ c }}" min="1" max="5" step="1" value="{{ values[c]|int }}"
+             oninput="document.getElementById('v-{{ c }}').textContent=this.value">
+      {% endfor %}
+      <button class="btn btn-primary"><i class="bi bi-calculator"></i> Predict</button>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    <div class="card p-4 h-100">
+      {% if out %}
+        <div class="stat-label">Predicted overall rating (AGA weights)</div>
+        <div class="big-pred">{{ "%.2f"|format(out.aga) }} <span class="fs-5 text-muted">/ 5</span></div>
+        <p class="text-muted">With equal weights the prediction would be {{ "%.2f"|format(out.equal) }}.</p>
+        <table class="table table-sm"><thead><tr><th>Criterion</th><th class="text-end">Rating</th><th class="text-end">Weight</th><th class="text-end">Contribution</th></tr></thead>
+          {% for c in criteria %}<tr><td>{{ c }}</td><td class="text-end">{{ values[c]|int }}</td><td class="text-end">{{ weights[c] }}</td><td class="text-end">{{ out.contrib[c] }}</td></tr>{% endfor %}
+        </table>
+      {% else %}
+        <div class="text-muted">Current weights: {% for c, w in weights.items() %}{{ c }} {{ w }}{{ ", " if not loop.last }}{% endfor %}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

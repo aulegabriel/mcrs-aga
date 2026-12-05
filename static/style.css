@@ -1,0 +1,20 @@
+:root { --brand: #1f4e79; --brand-2: #2f6f9f; --ink: #1d2733; }
+body { background: #f5f7fa; color: var(--ink); }
+.app-nav { background: var(--brand); }
+.hero { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 14px; padding: 2.2rem; }
+.hero p { color: #dbe7f3; max-width: 780px; }
+.card { border: 0; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,.08); }
+.stat { font-size: 1.7rem; font-weight: 600; line-height: 1.1; }
+.stat-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #6b7785; }
+.better { color: #1b7f4b; font-weight: 600; }
+.worse { color: #b54708; font-weight: 600; }
+.table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #5b6673; }
+.row-proposed { background: #eaf2fa !important; }
+.weight-bar { height: 10px; background: #e6ebf0; border-radius: 5px; overflow: hidden; }
+.weight-bar > div { height: 100%; background: var(--brand-2); }
+.step { display: flex; gap: .8rem; }
+.step-num { flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--brand-2); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: .9rem; }
+.chart-img { width: 100%; height: auto; border-radius: 8px; background: #fff; }
+.form-text { font-size: .78rem; }
+.big-pred { font-size: 2.6rem; font-weight: 700; color: var(--brand); }
+code.eq { background: #eef2f6; padding: .2rem .45rem; border-radius: 4px; color: var(--ink); }

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero mb-4">
+  <h1 class="h3 fw-semibold mb-2">Enhanced Prediction Multi-Criteria Recommender System</h1>
+  <p class="mb-3">Predicts a user's overall rating of a movie from their ratings of its Story, Acting, Direction and Visuals.
+    An Adaptive Genetic Algorithm learns how much each criterion should count, and the result is compared with a
+    fixed equal-weight baseline using MAE and RMSE.</p>
+  <a href="{{ url_for('experiment') }}" class="btn btn-light btn-sm me-2"><i class="bi bi-play-fill"></i> Run the experiment</a>
+  <a href="{{ url_for('recommend') }}" class="btn btn-outline-light btn-sm"><i class="bi bi-stars"></i> Get recommendations</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card p-3"><div class="stat-label">Ratings</div><div class="stat">{{ "{:,}".format(report.rows_clean) }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card p-3"><div class="stat-label">Users</div><div class="stat">{{ "{:,}".format(report.users) }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card p-3"><div class="stat-label">Movies</div><div class="stat">{{ "{:,}".format(report["items"]) }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card p-3"><div class="stat-label">Sparsity</div><div class="stat">{{ "%.2f"|format(report.sparsity*100) }}%</div></div></div>
+</div>
+
+{% if results %}
+{% set base = results.models[0] %}{% set prop = results.models[-1] %}
+<div class="card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <h2 class="h5 mb-0">Latest result on the held-out test set</h2>
+    <a href="{{ url_for('results', run_id=results.run_id) if results.run_id else url_for('results') }}" class="btn btn-sm btn-outline-primary">Full results</a>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-4"><div class="stat-label">MAE: baseline → AGA</div>
+      <div class="stat">{{ base.test_mae }} → {{ prop.test_mae }}</div>
+      <div class="{{ 'better' if prop.mae_change_pct < 0 else 'worse' }}">{{ "%+.2f"|format(prop.mae_change_pct) }}%</div></div>
+    <div class="col-md-4"><div class="stat-label">RMSE: baseline → AGA</div>
+      <div class="stat">{{ base.test_rmse }} → {{ prop.test_rmse }}</div>
+      <div class="{{ 'better' if prop.rmse_change_pct < 0 else 'worse' }}">{{ "%+.2f"|format(prop.rmse_change_pct) }}%</div></div>
+    <div class="col-md-4"><div class="stat-label">Optimised weights</div>
+      {% for c, w in prop.weights.items() %}
+        <div class="d-flex align-items-center gap-2 small"><span style="width:70px">{{ c }}</span>
+          <div class="weight-bar flex-grow-1"><div style="width: {{ w*100 }}%"></div></div><span style="width:44px" class="text-end">{{ "%.3f"|format(w) }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card p-4">
+  <h2 class="h5 mb-3">How the system works</h2>
+  <div class="row g-3">
+    <div class="col-md-6 step"><div class="step-num">1</div><div><b>Load &amp; prepare.</b> Validate the multi-criteria ratings, remove invalid rows and split 80% development / 20% test with a fixed seed.</div></div>
+    <div class="col-md-6 step"><div class="step-num">2</div><div><b>Predict.</b> Overall rating = weighted sum of criterion ratings, <code class="eq">r̂ = Σ w<sub>c</sub>·r<sub>c</sub></code>, with weights summing to 1.</div></div>
+    <div class="col-md-6 step"><div class="step-num">3</div><div><b>Optimise.</b> The AGA evolves weight vectors (selection, crossover, mutation), using fitness <code class="eq">1/(MAE+ε)</code> on validation data and raising the mutation rate when progress stalls.</div></div>
+    <div class="col-md-6 step"><div class="step-num">4</div><div><b>Evaluate.</b> Apply the best weights to the unseen test set and compare MAE and RMSE against the equal-weight baseline.</div></div>
+  </div>
+</div>
+{% endblock %}

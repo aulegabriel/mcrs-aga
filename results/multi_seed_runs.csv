@@ -1,0 +1,16 @@
+seed,model,test_mae,test_rmse
+1,Equal weights (baseline),0.367,0.7306
+1,Standard GA,0.356,0.7402
+1,Adaptive GA (proposed),0.356,0.7402
+7,Equal weights (baseline),0.3538,0.703
+7,Standard GA,0.3407,0.7122
+7,Adaptive GA (proposed),0.3407,0.7122
+21,Equal weights (baseline),0.353,0.7053
+21,Standard GA,0.3436,0.7174
+21,Adaptive GA (proposed),0.3436,0.7174
+42,Equal weights (baseline),0.3635,0.7233
+42,Standard GA,0.3506,0.7301
+42,Adaptive GA (proposed),0.3506,0.7301
+99,Equal weights (baseline),0.3611,0.7284
+99,Standard GA,0.3478,0.7326
+99,Adaptive GA (proposed),0.3478,0.7326

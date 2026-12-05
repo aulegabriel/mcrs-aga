@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Run experiment · MCRS AGA{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">Run the experiment</h1>
+<p class="text-muted">Dataset: <b>{{ dataset_label }}</b>. The system splits the data, optimises the criterion weights with the
+  Adaptive GA (and a standard GA for comparison), then evaluates every model on the same held-out test set.</p>
+
+<form method="post" class="card p-4" onsubmit="document.getElementById('go').disabled=true;document.getElementById('go').innerHTML='Running…';">
+  <div class="row g-3">
+    <div class="col-md-3"><label class="form-label">Population size (P)</label>
+      <input class="form-control" name="population_size" type="number" min="10" max="200" value="{{ d.population_size }}"></div>
+    <div class="col-md-3"><label class="form-label">Max generations (G)</label>
+      <input class="form-control" name="generations" type="number" min="10" max="500" value="{{ d.generations }}"></div>
+    <div class="col-md-3"><label class="form-label">Crossover rate (Cr)</label>
+      <input class="form-control" name="crossover_rate" type="number" step="0.05" min="0" max="1" value="{{ d.crossover_rate }}"></div>
+    <div class="col-md-3"><label class="form-label">Random seed</label>
+      <input class="form-control" name="seed" type="number" min="0" value="{{ d.seed }}">
+      <div class="form-text">Same seed + settings → same result.</div></div>
+    <div class="col-md-3"><label class="form-label">Initial mutation rate (Mr)</label>
+      <input class="form-control" name="mutation_rate" type="number" step="0.01" min="0" max="1" value="{{ d.mutation_rate }}"></div>
+    <div class="col-md-3"><label class="form-label">Mutation rate upper limit</label>
+      <input class="form-control" name="mutation_rate_max" type="number" step="0.01" min="0" max="1" value="{{ d.mutation_rate_max }}"></div>
+    <div class="col-md-3"><label class="form-label">Improvement threshold (T)</label>
+      <input class="form-control" name="threshold" type="number" step="0.00001" min="0" max="1" value="{{ d.threshold }}">
+      <div class="form-text">Fitness gain below this counts as stalled.</div></div>
+    <div class="col-md-3"><label class="form-label">Stalled generations before raising Mr</label>
+      <input class="form-control" name="patience" type="number" min="1" max="50" value="{{ d.patience }}"></div>
+  </div>
+  <div class="mt-4"><button id="go" class="btn btn-primary"><i class="bi bi-play-fill"></i> Run experiment</button></div>
+</form>
+{% endblock %}

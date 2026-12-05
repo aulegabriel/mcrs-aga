@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Results · MCRS AGA{% endblock %}
+{% block content %}
+{% set base = res.models[0] %}{% set prop = res.models[-1] %}
+<div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+  <div><h1 class="h4 mb-1">Experiment results</h1>
+    <p class="text-muted mb-0">Train {{ "{:,}".format(res.split.train) }} · Validation {{ "{:,}".format(res.split.validation) }} · Test {{ "{:,}".format(res.split.test) }} ratings · seed {{ res.config.seed }} · {{ res.runtime_seconds }} s</p></div>
+  <div class="d-flex gap-2 align-items-start">
+    {% if res.run_id %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('download_predictions', run_id=res.run_id) }}"><i class="bi bi-download"></i> Test predictions (CSV)</a>{% endif %}
+    <a class="btn btn-sm btn-primary" href="{{ url_for('experiment') }}">Run again</a>
+  </div>
+</div>
+
+<div class="card p-4 mb-4">
+  <h2 class="h6">Table 4.1 — Prediction accuracy on the held-out test set</h2>
+  <div class="table-responsive">
+  <table class="table align-middle mb-2">
+    <thead><tr><th>Model</th>{% for c in res.criteria %}<th class="text-end">w<sub>{{ c }}</sub></th>{% endfor %}<th class="text-end">Val MAE</th><th class="text-end">Test MAE</th><th class="text-end">Δ MAE</th><th class="text-end">Test RMSE</th><th class="text-end">Δ RMSE</th></tr></thead>
+    <tbody>
+    {% for r in res.models %}
+      <tr class="{{ 'row-proposed fw-semibold' if loop.last }}">
+        <td>{{ r.model }}</td>
+        {% for c in res.criteria %}<td class="text-end">{{ "%.4f"|format(r.weights[c]) }}</td>{% endfor %}
+        <td class="text-end">{{ "%.4f"|format(r.val_mae) }}</td>
+        <td class="text-end">{{ "%.4f"|format(r.test_mae) }}</td>
+        <td class="text-end {{ 'better' if r.mae_change_pct < 0 else ('worse' if r.mae_change_pct > 0) }}">{{ "—" if loop.first else "%+.2f%%"|format(r.mae_change_pct) }}</td>
+        <td class="text-end">{{ "%.4f"|format(r.test_rmse) }}</td>
+        <td class="text-end {{ 'better' if r.rmse_change_pct < 0 else ('worse' if r.rmse_change_pct > 0) }}">{{ "—" if loop.first else "%+.2f%%"|format(r.rmse_change_pct) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="small text-muted mb-0">Δ is the change relative to the equal-weight baseline (negative = lower error). The GA fitness uses MAE (Equation 4),
+    so the weights are tuned to minimise MAE; RMSE is reported as a second, independent check.
+    Adaptive GA: best weights found by generation {{ res.aga.converged_at }}, search stopped at {{ res.aga.generations_run }}.
+    Standard GA: best by generation {{ res.ga.converged_at }}, stopped at {{ res.ga.generations_run }}.</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card p-3"><h2 class="h6">Figure 4.1 — Test error comparison</h2><img class="chart-img" src="{{ url_for('static', filename=res.chart_base + 'error_comparison.png') }}"></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h2 class="h6">Figure 4.2 — Criterion weights</h2><img class="chart-img" src="{{ url_for('static', filename=res.chart_base + 'criterion_weights.png') }}"></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h2 class="h6">Figure 4.3 — Convergence (best validation MAE)</h2><img class="chart-img" src="{{ url_for('static', filename=res.chart_base + 'convergence.png') }}"></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h2 class="h6">Figure 4.4 — Adaptive mutation rate</h2><img class="chart-img" src="{{ url_for('static', filename=res.chart_base + 'mutation_rate.png') }}"></div></div>
+</div>
+
+<div class="card p-4 mt-4">
+  <h2 class="h6">Settings used</h2>
+  <div class="small d-flex flex-wrap gap-3">
+    <span>P = {{ res.config.population_size }}</span><span>G = {{ res.config.generations }}</span>
+    <span>Cr = {{ res.config.crossover_rate }}</span><span>Mr = {{ res.config.mutation_rate }} (max {{ res.config.mutation_rate_max }})</span>
+    <span>T = {{ res.config.threshold }}</span><span>patience = {{ res.config.patience }}</span>
+    <span>elitism = {{ res.config.elitism }}</span><span>tournament = {{ res.config.tournament_size }}</span>
+  </div>
+</div>
+{% endblock %}

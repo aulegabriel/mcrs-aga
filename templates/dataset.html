@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Dataset · MCRS AGA{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">Dataset</h1>
+<p class="text-muted">Currently using: <b>{{ dataset_label }}</b></p>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="card p-4 h-100">
+      <h2 class="h6">Validation report</h2>
+      <table class="table table-sm mb-0">
+        <tr><td>Rows loaded</td><td class="text-end">{{ "{:,}".format(report.rows_loaded) }}</td></tr>
+        <tr><td>Rows with missing values (removed)</td><td class="text-end">{{ report.missing_values }}</td></tr>
+        <tr><td>Rows with ratings outside 1–5 (removed)</td><td class="text-end">{{ report.invalid_ratings }}</td></tr>
+        <tr><td>Duplicate user–movie pairs (removed)</td><td class="text-end">{{ report.duplicates }}</td></tr>
+        <tr class="fw-semibold"><td>Clean ratings</td><td class="text-end">{{ "{:,}".format(report.rows_clean) }}</td></tr>
+        <tr><td>Users / Movies</td><td class="text-end">{{ "{:,}".format(report.users) }} / {{ "{:,}".format(report["items"]) }}</td></tr>
+        <tr><td>Sparsity</td><td class="text-end">{{ "%.2f"|format(report.sparsity*100) }}%</td></tr>
+        {% for c, m in report.means.items() %}<tr><td>Mean {{ c }}</td><td class="text-end">{{ m }}</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card p-4 h-100">
+      <h2 class="h6">Rating distribution</h2>
+      <canvas id="dist" height="210"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card p-4 mb-4">
+  <h2 class="h6">Use a different dataset</h2>
+  <p class="small text-muted mb-2">CSV with columns <code>UserID, ItemID, overall, Story, Acting, Direction, Visuals</code>, all ratings on a 1–5 scale.</p>
+  <form method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+    <input type="file" name="file" accept=".csv" class="form-control" style="max-width:360px">
+    <button class="btn btn-primary"><i class="bi bi-upload"></i> Upload &amp; validate</button>
+    {% if not using_default %}<button name="reset" value="1" class="btn btn-outline-secondary">Use Yahoo! Movies again</button>{% endif %}
+  </form>
+</div>
+
+<div class="card p-4">
+  <h2 class="h6">First 15 records</h2>
+  <div class="table-responsive">
+  <table class="table table-sm table-hover mb-0">
+    <thead><tr><th>UserID</th><th>ItemID</th><th>Overall</th>{% for c in criteria %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in sample %}<tr><td>{{ r.UserID }}</td><td>{{ r.ItemID }}</td><td>{{ r.overall|int }}</td>{% for c in criteria %}<td>{{ r[c]|int }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script>
+const dist = {{ dist|tojson }};
+const palette = ['#1f4e79','#2f6f9f','#5b9bd5','#9cc3e6','#e0a458'];
+new Chart(document.getElementById('dist'), {
+  type: 'bar',
+  data: { labels: ['1','2','3','4','5'],
+          datasets: Object.keys(dist).map((k,i) => ({label: k, data: dist[k], backgroundColor: palette[i]})) },
+  options: { plugins: { legend: { position: 'bottom' } }, scales: { x: { title: { display: true, text: 'Rating' } }, y: { title: { display: true, text: 'Count' } } } }
+});
+</script>
+{% endblock %}

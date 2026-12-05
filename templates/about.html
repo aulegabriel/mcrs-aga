@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}About · MCRS AGA{% endblock %}
+{% block content %}
+<div class="card p-4">
+  <h1 class="h4">About this project</h1>
+  <p><b>Development of an Enhanced Prediction Multi-Criteria Recommender System using Adaptive Genetic Algorithms</b><br>
+    Job Victor Senator (BSU/SC/CMP/22/65263) · Department of Mathematics and Computer Science · Faculty of Science ·
+    Rev. Fr. Moses Orshio Adasu University, Makurdi</p>
+  <h2 class="h6 mt-4">Objectives</h2>
+  <ol>
+    <li>Develop a multi-criteria recommender system that represents user preferences across multiple criteria.</li>
+    <li>Optimise the weights assigned to the criteria based on prediction performance using an Adaptive Genetic Algorithm.</li>
+    <li>Evaluate prediction accuracy against a conventional fixed-weight approach using MAE and RMSE.</li>
+  </ol>
+  <h2 class="h6 mt-4">Model</h2>
+  <ul>
+    <li>Prediction (Eq. 1): <code class="eq">r̂<sub>ui</sub> = Σ<sub>c</sub> w<sub>c</sub> · r<sub>uic</sub></code>, subject to <code class="eq">Σ w<sub>c</sub> = 1, w<sub>c</sub> ≥ 0</code> (Eq. 2)</li>
+    <li>Fitness (Eq. 4): <code class="eq">F = 1 / (MAE + ε)</code>, computed on the validation data only</li>
+    <li>Adaptive mutation: if the best fitness improves by less than T for a set number of generations, the mutation rate is multiplied by 1.5 up to its upper limit; otherwise it decays back toward its normal value</li>
+    <li>Tournament selection, arithmetic crossover, Gaussian mutation, elitism (best 2 kept)</li>
+  </ul>
+  <h2 class="h6 mt-4">Dataset</h2>
+  <p>Yahoo! Movies multi-criteria ratings: 50,689 ratings by 1,827 users on 1,471 movies, each with an overall rating and ratings for Story, Acting, Direction and Visuals (1–5).</p>
+  <h2 class="h6 mt-4">Tools</h2>
+  <p>Python, Pandas, NumPy, scikit-learn, Matplotlib, Flask, Bootstrap.</p>
+</div>
+{% endblock %}

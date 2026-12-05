@@ -1,0 +1,6 @@
+,test_mae,test_mae,test_rmse,test_rmse
+,mean,std,mean,std
+model,,,,
+Adaptive GA (proposed),0.3477,0.006,0.7265,0.0115
+Equal weights (baseline),0.3597,0.0061,0.7181,0.0131
+Standard GA,0.3477,0.006,0.7265,0.0115

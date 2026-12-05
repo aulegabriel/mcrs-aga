@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Recommend · MCRS AGA{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">Recommendations for a user</h1>
+<p class="text-muted">For movies the user has not rated, the system first estimates each criterion rating from similar users
+  (user-based collaborative filtering), then combines them with the AGA-optimised weights to rank the movies.</p>
+
+<form class="card p-3 mb-4 d-flex flex-row flex-wrap gap-2 align-items-end">
+  <div><label class="form-label small mb-1">User ID</label>
+    <input class="form-control" name="user" list="users" value="{{ uid if uid is not none }}" placeholder="e.g. {{ example_users[0] }}" required></div>
+  <datalist id="users">{% for u in example_users %}<option value="{{ u }}">{% endfor %}</datalist>
+  <div><label class="form-label small mb-1">How many</label>
+    <input class="form-control" name="n" type="number" min="1" max="50" value="{{ n }}" style="width:90px"></div>
+  <button class="btn btn-primary"><i class="bi bi-stars"></i> Recommend</button>
+  <div class="small text-muted ms-auto">Weights: {% for c, w in weights.items() %}{{ c }} {{ w }}{{ ", " if not loop.last }}{% endfor %}</div>
+</form>
+
+{% if recs %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <h2 class="h6">Top {{ recs|length }} movies for user {{ uid }}</h2>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th>#</th><th>Movie ID</th>{% for c in criteria %}<th class="text-end">{{ c }}</th>{% endfor %}<th class="text-end">Predicted overall (AGA)</th><th class="text-end">Equal weights</th></tr></thead>
+        <tbody>{% for r in recs %}<tr><td>{{ loop.index }}</td><td>{{ r.item }}</td>
+          {% for c in criteria %}<td class="text-end">{{ "%.2f"|format(r.criteria[c]) }}</td>{% endfor %}
+          <td class="text-end fw-semibold">{{ "%.3f"|format(r.aga) }}</td><td class="text-end text-muted">{{ "%.3f"|format(r.equal) }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="small text-muted mt-2 mb-0">The dataset identifies movies by ID only; it does not include titles.</p>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <h2 class="h6">User {{ uid }}'s rating history</h2>
+      <p class="small mb-2">{{ history.count }} movies rated. Average ratings:</p>
+      <table class="table table-sm small">{% for c, m in history.means.items() %}<tr><td>{{ c }}</td><td class="text-end">{{ m }}</td></tr>{% endfor %}</table>
+      <p class="small mb-1 fw-semibold">Highest-rated movies</p>
+      <table class="table table-sm small mb-0"><thead><tr><th>Movie</th><th class="text-end">Overall</th></tr></thead>
+        {% for r in history.rows %}<tr><td>{{ r.ItemID }}</td><td class="text-end">{{ r.overall|int }}</td></tr>{% endfor %}</table>
+    </div>
+  </div>
+</div>
+{% elif uid is none %}
+<div class="text-muted small">Pick one of the most active users from the list, or type any User ID.</div>
+{% endif %}
+{% endblock %}
